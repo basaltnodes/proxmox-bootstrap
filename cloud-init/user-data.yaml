@@ -1,0 +1,22 @@
+#cloud-config
+hostname: pve-node
+users:
+  - name: ops
+    groups: sudo
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - __OPS_KEY__
+package_update: true
+packages: [nftables, chrony, zfsutils-linux, prometheus-node-exporter]
+write_files:
+  - path: /etc/sysctl.d/90-cometbft.conf
+    content: |
+      vm.swappiness=10
+      fs.file-max=1048576
+      net.core.rmem_max=16777216
+      net.ipv4.tcp_rmem=4096 87380 16777216
+runcmd:
+  - [systemctl, enable, --now, chrony]
+  - [systemctl, enable, --now, nftables]
+  - [systemctl, enable, --now, prometheus-node-exporter]
